@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dog-Ear: Read, scan, earn badges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAV: sidebar on desktop, bottom bar on mobile -->
+  <nav class="nav" aria-label="Main">
+    <a class="nav__logo" href="#feed">Dog-Ear</a>
+    <ul class="nav__list">
+      <li><a class="nav__link is-active" href="#feed" data-view="feed">Feed</a></li>
+      <li><a class="nav__link nav__link--upload" href="#upload" data-view="upload">Log a book</a></li>
+      <li><a class="nav__link" href="#profile" data-view="profile">Profile</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <!-- ========== FEED ========== -->
+    <section id="feed" class="view is-active" aria-labelledby="feed-title">
+      <header class="view__head">
+        <h1 id="feed-title">Friends’ shelves</h1>
+        <div class="tabs" role="tablist">
+          <button class="tabs__btn is-active" role="tab">Friends</button>
+          <button class="tabs__btn" role="tab">Everyone</button>
+        </div>
+      </header>
+
+      <!-- Post card (repeat per activity) -->
+      <article class="post">
+        <header class="post__head">
+          <div class="avatar" aria-hidden="true">MJ</div>
+          <div>
+            <p class="post__user">Maya Johnson</p>
+            <p class="post__meta">Finished a book · 2 hours ago</p>
+          </div>
+        </header>
+
+        <div class="post__body">
+          <div class="cover cover--placeholder" role="img" aria-label="Book cover"></div>
+          <div class="post__info">
+            <h2 class="post__title">The Night Circus</h2>
+            <p class="post__author">Erin Morgenstern</p>
+            <dl class="stats">
+              <div><dt>Pages</dt><dd>512</dd></div>
+              <div><dt>Days</dt><dd>9</dd></div>
+              <div><dt>Tokens</dt><dd>+60</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="post__badge">
+          <span class="stamp stamp--gold" aria-hidden="true">★</span>
+          <p>Earned <strong>Fantasy Voyager</strong></p>
+        </div>
+
+        <footer class="post__actions">
+          <button class="action">Cheer <span>12</span></button>
+          <button class="action">Comment <span>3</span></button>
+          <button class="action">Add to my list</button>
+        </footer>
+      </article>
+
+      <!-- Empty state example -->
+      <p class="empty">Follow friends to see their reading here.</p>
+    </section>
+
+    <!-- ========== UPLOAD ========== -->
+    <section id="upload" class="view" aria-labelledby="upload-title">
+      <header class="view__head">
+        <h1 id="upload-title">Log a book</h1>
+      </header>
+
+      <form class="upload" id="upload-form">
+        <label class="scan" for="scan-input">
+          <span class="scan__icon" aria-hidden="true">▣</span>
+          <span class="scan__text">Scan the barcode or snap the cover</span>
+          <span class="scan__hint">Tap to open your camera</span>
+          <input id="scan-input" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+
+        <p class="divider"><span>or enter it yourself</span></p>
+
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" type="text" placeholder="The Night Circus">
+        </div>
+        <div class="field">
+          <label for="author">Author</label>
+          <input id="author" type="text" placeholder="Erin Morgenstern">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pages">Pages</label>
+            <input id="pages" type="number" min="1" placeholder="512">
+          </div>
+          <div class="field">
+            <label for="genre">Genre</label>
+            <select id="genre">
+              <option>Fantasy</option>
+              <option>Mystery</option>
+              <option>Non-fiction</option>
+              <option>Sci-fi</option>
+              <option>Romance</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="note">Thoughts (optional)</label>
+          <textarea id="note" rows="3" placeholder="What did you think?"></textarea>
+        </div>
+
+        <aside class="reward" aria-live="polite">
+          <span class="stamp stamp--accent" aria-hidden="true">+60</span>
+          <p>This book earns <strong>60 tokens</strong> and moves you toward <strong>Fantasy Voyager</strong>.</p>
+        </aside>
+
+        <label class="check">
+          <input type="checkbox" checked> Share to my friends’ feed
+        </label>
+
+        <button class="btn btn--primary" type="submit">Post to profile</button>
+      </form>
+    </section>
+
+    <!-- ========== PROFILE ========== -->
+    <section id="profile" class="view" aria-labelledby="profile-title">
+      <header class="profile__head">
+        <div class="avatar avatar--lg" aria-hidden="true">YO</div>
+        <div>
+          <h1 id="profile-title">Your name</h1>
+          <p class="profile__handle">@yourhandle</p>
+        </div>
+        <button class="btn btn--ghost">Edit profile</button>
+      </header>
+
+      <dl class="stats stats--profile">
+        <div><dt>Books</dt><dd>24</dd></div>
+        <div><dt>Pages</dt><dd>8,310</dd></div>
+        <div><dt>Tokens</dt><dd>1,240</dd></div>
+        <div><dt>Streak</dt><dd>6 days</dd></div>
+      </dl>
+
+      <h2 class="section-title">Badges</h2>
+      <ul class="badges">
+        <li class="badge">
+          <span class="stamp stamp--gold" aria-hidden="true">★</span>
+          <span class="badge__name">Fantasy Voyager</span>
+        </li>
+        <li class="badge">
+          <span class="stamp stamp--accent" aria-hidden="true">10</span>
+          <span class="badge__name">Ten Books</span>
+        </li>
+        <li class="badge badge--locked">
+          <span class="stamp" aria-hidden="true">?</span>
+          <span class="badge__name">Locked</span>
+        </li>
+      </ul>
+
+      <h2 class="section-title">Recently read</h2>
+      <ul class="shelf">
+        <li class="cover cover--placeholder" aria-label="Book cover"></li>
+        <li class="cover cover--placeholder" aria-label="Book cover"></li>
+        <li class="cover cover--placeholder" aria-label="Book cover"></li>
+        <li class="cover cover--placeholder" aria-label="Book cover"></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script>
+    // Minimal view switching (swap for a router/framework later)
+    const links = document.querySelectorAll('[data-view]');
+    const views = document.querySelectorAll('.view');
+    function show(id) {
+      views.forEach(v => v.classList.toggle('is-active', v.id === id));
+      links.forEach(l => l.classList.toggle('is-active', l.dataset.view === id));
+      window.scrollTo(0, 0);
+    }
+    links.forEach(l => l.addEventListener('click', e => {
+      e.preventDefault();
+      show(l.dataset.view);
+      history.replaceState(null, '', '#' + l.dataset.view);
+    }));
+    const start = location.hash.slice(1);
+    if (document.getElementById(start)) show(start);
+  </script>
+</body>
+</html>
