@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlmodel
+httpx
+python-multipart
+pillow
+# Optional: OCR for cover identification (also needs the tesseract binary)
+# pytesseract

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dog-Ear: Read, scan, earn badges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- NAV: sidebar on desktop, bottom bar on mobile -->
+  <nav class="nav" aria-label="Main">
+    <a class="nav__logo" href="#feed" data-view="feed">Dog-Ear</a>
+    <ul class="nav__list">
+      <li><a class="nav__link is-active" href="#feed" data-view="feed">Feed</a></li>
+      <li><a class="nav__link nav__link--upload" href="#log" data-view="log">Log a book</a></li>
+      <li><a class="nav__link" href="#profile" data-view="profile" id="nav-profile">Profile</a></li>
+    </ul>
+    <p class="nav__tokens" id="nav-tokens" aria-live="polite"></p>
+  </nav>
+
+  <main class="main">
+
+    <!-- ========== FEED ========== -->
+    <section id="feed" class="view is-active" aria-labelledby="feed-title">
+      <header class="view__head">
+        <h1 id="feed-title">Friends’ shelves</h1>
+      </header>
+      <div id="feed-list"></div>
+      <p class="empty" id="feed-empty" hidden>Nothing here yet — log your first book.</p>
+    </section>
+
+    <!-- ========== LOG A BOOK ========== -->
+    <section id="log" class="view" aria-labelledby="log-title">
+      <header class="view__head">
+        <h1 id="log-title">Log a book</h1>
+      </header>
+
+      <div class="tabs tabs--log" role="tablist" aria-label="Ways to add a book">
+        <button class="tabs__btn is-active" role="tab" data-tab="cover">Scan cover</button>
+        <button class="tabs__btn" role="tab" data-tab="search">Search</button>
+        <button class="tabs__btn" role="tab" data-tab="barcode">Barcode</button>
+        <button class="tabs__btn" role="tab" data-tab="manual">Manual</button>
+      </div>
+
+      <!-- Cover scan -->
+      <div class="panel is-active" id="panel-cover">
+        <label class="scan" for="cover-input">
+          <span class="scan__icon" aria-hidden="true">▣</span>
+          <span class="scan__text">Scan the cover</span>
+          <span class="scan__hint">Tap to open your camera</span>
+          <input id="cover-input" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="scan scan--small" for="cover-library">
+          <span class="scan__text">…or pick a photo</span>
+          <input id="cover-library" type="file" accept="image/*" hidden>
+        </label>
+
+        <!-- Crop step: drag the corners, then confirm -->
+        <div id="crop-step" hidden>
+          <h2 class="section-title">Adjust the crop</h2>
+          <p class="hint">Drag the corners so the outline hugs the book.</p>
+          <div class="crop" id="crop-box">
+            <img id="crop-img" alt="Your book cover photo">
+            <svg class="crop__outline" id="crop-outline" aria-hidden="true">
+              <polygon id="crop-polygon"></polygon>
+            </svg>
+            <button class="crop__handle" data-corner="0" aria-label="Top left corner"></button>
+            <button class="crop__handle" data-corner="1" aria-label="Top right corner"></button>
+            <button class="crop__handle" data-corner="2" aria-label="Bottom right corner"></button>
+            <button class="crop__handle" data-corner="3" aria-label="Bottom left corner"></button>
+            <div class="scanline" id="scanline" hidden></div>
+          </div>
+          <p class="hint" id="identify-status" aria-live="polite"></p>
+          <div id="candidates"></div>
+          <button class="btn btn--primary" id="crop-confirm" type="button">Use this cover</button>
+          <button class="btn btn--ghost" id="crop-retake" type="button">Retake photo</button>
+        </div>
+      </div>
+
+      <!-- Title search -->
+      <div class="panel" id="panel-search">
+        <form id="search-form" class="search">
+          <input id="search-q" type="search" placeholder="Title or author…" aria-label="Search by title or author">
+          <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- Barcode -->
+      <div class="panel" id="panel-barcode">
+        <div id="barcode-reader"></div>
+        <button class="btn btn--primary" id="barcode-start" type="button">Start camera scan</button>
+        <form id="isbn-form" class="search">
+          <input id="isbn-q" type="text" inputmode="numeric" placeholder="…or type the ISBN" aria-label="ISBN">
+          <button class="btn btn--ghost" type="submit">Look up</button>
+        </form>
+        <p class="hint" id="barcode-status" aria-live="polite"></p>
+      </div>
+
+      <!-- Confirm / manual entry (shared) -->
+      <form class="upload" id="book-form" hidden>
+        <h2 class="section-title">Book details</h2>
+        <div class="book-preview">
+          <img id="preview-cover" class="cover-img" alt="" hidden>
+          <div class="cover cover--placeholder" id="preview-placeholder" aria-hidden="true"></div>
+          <div>
+            <p class="hint">Check the details, fix anything that's off.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-title">Title</label>
+          <input id="f-title" type="text" required placeholder="The Night Circus">
+        </div>
+        <div class="field">
+          <label for="f-author">Author</label>
+          <input id="f-author" type="text" placeholder="Erin Morgenstern">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-pages">Pages</label>
+            <input id="f-pages" type="number" min="1" placeholder="512">
+          </div>
+          <div class="field">
+            <label for="f-genre">Genre</label>
+            <select id="f-genre">
+              <option>Fantasy</option>
+              <option>Mystery</option>
+              <option>Non-fiction</option>
+              <option>Sci-fi</option>
+              <option>Romance</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-days">Days to read (optional)</label>
+          <input id="f-days" type="number" min="1" placeholder="9">
+        </div>
+
+        <aside class="reward" aria-live="polite">
+          <span class="stamp stamp--accent" id="reward-stamp" aria-hidden="true">+0</span>
+          <p id="reward-text">Enter the page count to see your reward.</p>
+        </aside>
+
+        <button class="btn btn--primary" type="submit">Add to my shelf</button>
+      </form>
+
+      <!-- Post composer, shown after the fold -->
+      <form class="upload" id="post-form" hidden>
+        <h2 class="section-title">Post about it</h2>
+        <div class="field">
+          <label for="post-note">Thoughts (optional)</label>
+          <textarea id="post-note" rows="3" placeholder="What did you think?"></textarea>
+        </div>
+        <button class="btn btn--primary" type="submit">Post to feed</button>
+        <button class="btn btn--ghost" type="button" id="post-skip">Skip</button>
+      </form>
+    </section>
+
+    <!-- ========== PROFILE ========== -->
+    <section id="profile" class="view" aria-labelledby="profile-title">
+      <header class="profile__head">
+        <div class="avatar avatar--lg" id="profile-avatar" aria-hidden="true">YO</div>
+        <div>
+          <h1 id="profile-title">Your name</h1>
+          <p class="profile__handle" id="profile-handle">@yourhandle</p>
+        </div>
+        <button class="btn btn--ghost" id="edit-profile" type="button">Edit profile</button>
+      </header>
+
+      <form id="profile-form" class="upload" hidden>
+        <div class="field">
+          <label for="p-name">Name</label>
+          <input id="p-name" type="text">
+        </div>
+        <div class="field">
+          <label for="p-handle">Handle</label>
+          <input id="p-handle" type="text">
+        </div>
+        <button class="btn btn--primary" type="submit">Save</button>
+      </form>
+
+      <dl class="stats stats--profile">
+        <div><dt>Books</dt><dd id="stat-books">0</dd></div>
+        <div><dt>Pages</dt><dd id="stat-pages">0</dd></div>
+        <div><dt>Tokens</dt><dd id="stat-tokens">0</dd></div>
+        <div><dt>Streak</dt><dd id="stat-streak">0 days</dd></div>
+      </dl>
+
+      <h2 class="section-title">Cover badges</h2>
+      <ul class="badges" id="cover-badges"></ul>
+      <p class="empty" id="cover-badges-empty">Scan a book to earn your first cover badge.</p>
+
+      <h2 class="section-title">Achievement badges</h2>
+      <ul class="badges" id="achievement-badges"></ul>
+
+      <h2 class="section-title">Recently read</h2>
+      <ul class="shelf" id="shelf"></ul>
+    </section>
+
+  </main>
+
+  <!-- Fold stage: the cover folds into a badge here -->
+  <div class="fold-stage" id="fold-stage" hidden aria-live="polite">
+    <div class="fold-scene">
+      <div class="fold-cover" id="fold-cover">
+        <img id="fold-img" alt="">
+        <div class="fold-crease"></div>
+      </div>
+      <div class="cover-badge cover-badge--big" id="fold-badge" hidden>
+        <img id="fold-badge-img" alt="">
+      </div>
+    </div>
+    <p class="fold-caption" id="fold-caption"></p>
+  </div>
+
+</body>
+</html>
